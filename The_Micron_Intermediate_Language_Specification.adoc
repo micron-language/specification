@@ -14,7 +14,7 @@ The Micron Intermediate Language Specification
 
 === Version
 
-2026-11-11, work in progress
+2026-12-07, work in progress
 
 === Author
 
@@ -963,8 +963,11 @@ encapsulated as follows:
 |===
 
 In addition, ceq can be applied to methref
-and ifaceref, in which case _value1_ is equal to _value2_, if both
+and ifaceref. Two methref are equal, if both
 intptr of _value1_ are equal to the corresponding intptr of _value2_.
+Two ifaceref are equal, if the intptr representing the object or record
+instance of _value1_ is equal to the one of _value2_; the intptr
+representing the interface is not compared.
 
 === *cgt – compare greater than*
 

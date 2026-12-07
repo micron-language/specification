@@ -14,7 +14,7 @@ The Micron Programming Language Specification
 
 === Version
 
-2026-11-11, work in progress
+2026-12-07, work in progress
 
 === Author
 
@@ -1177,8 +1177,8 @@ compatibility with Pascal and Modula-2.
 The operators `+`, `-`, `*`, and `/` apply
 to operands of numeric types.
 
-When used as a binary operator, both operands must be of either signed integer, unsigned integer or
-floating point type.
+When used as binary operators, all arithmetic operators require both operands to be of either
+signed integer, unsigned integer or floating point type.
 
 NOTE: This is the same rule as in
 Modula-2, _where both operands must be either of type CARDINAL [...], in
@@ -1295,8 +1295,8 @@ and `>=` apply to the numeric types, as well as enumerations,
 pointer types, CHAR, string literals, and CHAR arrays containing `0x` as
 a terminator.
 
-The relations `=` and `#` also apply to
-BOOLEAN, and SET, as well procedure types.
+The relations `=` and `#` in addition apply to
+BOOLEAN, and SET, as well as (bound) procedure and interface types.
 
 NOTE: Micron supports '<>' as an
 alternative '#' syntax for compatibility with Pascal.
@@ -1315,11 +1315,14 @@ an error is reported.
 String literals, CHAR and CHAR array
 operands can be mixed.
 
-If both operands are pointers, the
-specific type doesn't matter; the same applies to procedure types.
+If both operands are pointers, one must be a type extension of the other, 
+or they must have equal base types, or one of them must be a pointer to ANY. 
+If both operands are of procedure type, they must be equal types. 
+If both operands are of interface type, they must be the same type. 
+Each of these may also be compared with NIL.
 
 `x IN s` stands for _x is an element of
-s_. If `s` is of type SET, `x` must be of an integer type.
+s_; `x` must be of an integer type, and `s` of type SET.
 
 `v IS T` stands for _the dynamic type of_
 _`v`_ _is T (or an extension of T )_ and is called a type test. It is
@@ -2486,7 +2489,8 @@ Two types T~a~ and T~b~ are equal if
   base types_, or
 
 - T~a~ and T~b~ are procedure types whose
-  formal parameters _match_
+  formal parameters _match_ and which are either both type-bound
+  or both not type-bound
 
 === Type inclusion
 
@@ -2588,37 +2592,6 @@ parameter compatible with a formal parameter `f` of type T~f~ if
   `f` is CONST, and `a` is string literal, or
 
 - T~a~ is _assignment compatible_ with T~f~
-
-=== Expression compatible
-
-For a given operator, the types of its
-operands are expression compatible if they conform to the following
-table (which shows also the result type of the expression). CHAR arrays
-that are to be compared must contain 0X as a terminator.
-
-
-[cols="1,1,1,1",options="header"]
-|===
-|*operator* |*first operand* |*second operand* |*result type*
-|`+` `-` `*` |signed integer |signed integer |smallest signed integer type including both operands
-| |unsigned integer |unsigned integer |smallest unsigned integer type including both operands
-| |floating point |floating point |smallest floating point type including both operands
-|`/` |numeric |numeric |smallest floating point type type including both operands
-|`+` `-` `*` `/` |SET |SET |SET
-|DIV MOD |signed integer |signed integer |smallest signed integer type type including both operands
-| |unsigned integer |unsigned integer |smallest unsigned integer type type including both operands
-|OR `&` AND `~` NOT |BOOLEAN |BOOLEAN |BOOLEAN
-|`=` `#` `<` `\<=` `>` `>=` |signed integer |signed integer |BOOLEAN
-| |unsignednteger |unsigned integer |BOOLEAN
-| |floating point |floating point |BOOLEAN
-| |CHAR |CHAR |BOOLEAN
-| |CHAR array, string lit. |CHAR array, string lit. |BOOLEAN
-| |NIL, pointer type |NIL, pointer type |BOOLEAN
-|`=` `#` |BOOLEAN |BOOLEAN |BOOLEAN
-| |SET |SET |BOOLEAN
-| |procedure type, NIL |procedure type, NIL |BOOLEAN
-|IN |integer |SET |BOOLEAN
-|===
 
 [[matching-formal-parameter-lists]]
 === Matching formal parameter lists
@@ -3465,6 +3438,8 @@ procedures.
 
 Level 4 in addition supports IS operations and
 type CASE statements.
+
+TODO: change the declaration of pcall/raise on level 4 upwards so that raise requires and pcall returns an object pointer (pointer to anyobject)
 
 === Level 5, Managed
 
